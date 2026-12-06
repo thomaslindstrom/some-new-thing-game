@@ -11,6 +11,7 @@ func get_random_direction() -> Vector2:
 var transition_speed: float = 0.01
 var direction: Vector2 = get_random_direction()
 var speed: float = randf_range(0.8, 1.2)
+var offset: Vector2 = Vector2.ZERO
 
 func _init() -> void: system_name = &"wind"
 
@@ -27,6 +28,9 @@ func _get_configuration_warnings() -> PackedStringArray:
 		
 	if not global_shader_parameters.has(&"wind_speed"):
 		warnings.append("`WindSystem` requires `wind_speed` shader global of type `float`")
+	
+	if not global_shader_parameters.has(&"wind_offset"):
+		warnings.append("`WindSystem` requires `wind_offset` shader global of type `Vector2`")
 		
 	return warnings
 
@@ -59,3 +63,6 @@ func _physics_process(delta: float) -> void:
 		speed = lerpf(speed, target_speed, tick)
 		RenderingServer.global_shader_parameter_set(&"wind_speed", speed)
 		on_speed_changed.emit(speed)
+		
+	offset -= direction * speed * delta
+	RenderingServer.global_shader_parameter_set(&"wind_offset", offset)

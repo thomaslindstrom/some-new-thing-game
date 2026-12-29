@@ -2,27 +2,23 @@
 
 [ext_resource type="PackedScene" uid="uid://bs5pvknuafvif" path="res://systems/wind/wind_system.tscn" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c814ghsav3pla" path="res://systems/time/time_system.tscn" id="1_5vw27"]
-[ext_resource type="FontFile" uid="uid://bydy3w0umja88" path="res://assets/fusion-pixel-font-10px-proportional-ttf-v2026/fusion-pixel-10px-proportional-latin.ttf" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://cavy62mn334jl" path="res://game.gd" id="1_w48qg"]
 [ext_resource type="Shader" uid="uid://5gwe6udjtyfa" path="res://particles.gdshader" id="2_7mycd"]
 [ext_resource type="Script" uid="uid://x0ew72tm5sdk" path="res://game/camera/camera_rig.gd" id="3_7mycd"]
-[ext_resource type="Script" uid="uid://btytdxv83mev7" path="res://wind_status.gd" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://btytdxv83mev7" path="res://interface_wind_status.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://b7lciwvco8fqf" path="res://particles.gd" id="3_lquwl"]
-[ext_resource type="Script" uid="uid://bqss3nbssmijk" path="res://time_status.gd" id="7_272bh"]
-[ext_resource type="Script" uid="uid://dx1bbjoa0h1c7" path="res://fps_status.gd" id="9_kek77"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7mycd"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_55trh"]
-material = SubResource("StandardMaterial3D_7mycd")
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1bvp3"]
-
-[sub_resource type="Sky" id="Sky_h2yge"]
-sky_material = SubResource("ProceduralSkyMaterial_1bvp3")
+[ext_resource type="Shader" uid="uid://w1m1rky7g4p4" path="res://toon.gdshader" id="4_vivmo"]
+[ext_resource type="Script" uid="uid://bqss3nbssmijk" path="res://interface_time_status.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://dx1bbjoa0h1c7" path="res://interface_fps_status.gd" id="9_kek77"]
+[ext_resource type="Shader" uid="uid://bs0rew6vv12p6" path="res://game/rendering/outlines.gdshader" id="11_2cqfq"]
+[ext_resource type="FontFile" uid="uid://bojfjpvw6ak5p" path="res://assets/fusion-pixel-font-8px-proportional-ttf-v2026/fusion-pixel-8px-proportional-latin.ttf" id="11_vivmo"]
+[ext_resource type="Script" uid="uid://q4qph1y8m2p0" path="res://interface_camera_status.gd" id="14_vivmo"]
+[ext_resource type="Shader" uid="uid://ch5mbtldjmg48" path="res://game_display.gdshader" id="14_w48qg"]
 
 [sub_resource type="Environment" id="Environment_55trh"]
-background_mode = 2
-sky = SubResource("Sky_h2yge")
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(0.6862745, 0.6117647, 0.48235294, 1)
 
 [sub_resource type="Curve" id="Curve_5vw27"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.50279325, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -35,11 +31,11 @@ curve = SubResource("Curve_5vw27")
 lifetime_randomness = 0.2
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 100)
-direction = Vector3(-0.97507215, 0, 0.22188796)
+direction = Vector3(-0.95609987, 0, -0.2930411)
 spread = 15.0
 initial_velocity_min = 1.0
 initial_velocity_max = 2.0
-gravity = Vector3(-0.16385882, 0, 0.037287805)
+gravity = Vector3(-0.20213957, 0, -0.061955042)
 alpha_curve = SubResource("CurveTexture_272bh")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lquwl"]
@@ -51,16 +47,70 @@ shader_parameter/albedo = Color(1, 1, 1, 1)
 material = SubResource("ShaderMaterial_lquwl")
 size = Vector2(0.1, 0.1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p82so"]
-albedo_color = Color(0.29402778, 0.29402778, 0.29402772, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2cqfq"]
+render_priority = 0
+shader = ExtResource("4_vivmo")
+shader_parameter/albedo = Color(0.7180003, 0.76857936, 0.92604613, 1)
+shader_parameter/texture_uv = Vector2(1, 1)
+shader_parameter/is_vertex_snapping_enabled = false
+shader_parameter/diffuse_smoothness = 0.05
+shader_parameter/diffuse_steps = 16.0
+shader_parameter/specular = 48.0
+shader_parameter/specular_intensity = 0.01
+shader_parameter/specular_smoothness = 0.05
+shader_parameter/specular_steps = 16.0
+shader_parameter/is_displacement_enabled = false
+shader_parameter/displacement_frames_per_second = 24.0
+shader_parameter/displacement_time_affect = 0.03
+shader_parameter/displacement_wind_affect = 0.004
+shader_parameter/displacement_affect = 0.2
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_55trh"]
-material = SubResource("StandardMaterial3D_p82so")
-size = Vector2(85, 92)
+[sub_resource type="PlaneMesh" id="PlaneMesh_w48qg"]
+material = SubResource("ShaderMaterial_2cqfq")
+size = Vector2(100, 100)
+
+[sub_resource type="Compositor" id="Compositor_vivmo"]
+compositor_effects = Array[CompositorEffect]([null])
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_getpj"]
+render_priority = 127
+shader = ExtResource("11_2cqfq")
+shader_parameter/highlights_enabled = true
+shader_parameter/highlight_color = Color(1, 1, 1, 1)
+shader_parameter/highlight_strength = 0.5999999865888
+shader_parameter/highlight_depth_threshold = 0.25
+shader_parameter/highlight_facing_threshold = 0.5
+shader_parameter/highlight_facing_scale = 2.0
+shader_parameter/highlight_convex_threshold = 0.1
+shader_parameter/highlight_convex_feather = 0.0
+shader_parameter/highlight_concave_threshold = 0.01
+shader_parameter/highlight_concave_depth_threshold = 0.5
+shader_parameter/shadows_enabled = true
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
+shader_parameter/shadow_strength = 0.10999999754128
+shader_parameter/silhouettes_enabled = true
+shader_parameter/silhouette_color = Color(1, 1, 1, 1)
+shader_parameter/silhouette_strength = 0.1999999955296
+
+[sub_resource type="QuadMesh" id="QuadMesh_074og"]
+material = SubResource("ShaderMaterial_getpj")
+flip_faces = true
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w48qg"]
+shader = ExtResource("14_w48qg")
+shader_parameter/resolution = Vector2(640, 320)
+shader_parameter/overscan = 2.0
+shader_parameter/subpixel_offset = Vector2(0, 0)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_ycdy4"]
+viewport_path = NodePath("GameViewport")
 
 [sub_resource type="LabelSettings" id="LabelSettings_55trh"]
-font = ExtResource("2_0xm2m")
-font_size = 10
+font = ExtResource("11_vivmo")
+font_size = 8
+shadow_color = Color(0, 0, 0, 0.11764706)
+shadow_offset = Vector2(0, 1)
 
 [node name="Main" type="Control" unique_id=363343873]
 layout_mode = 3
@@ -72,41 +122,30 @@ grow_vertical = 2
 
 [node name="Systems" type="Node" parent="." unique_id=948402293]
 
+[node name="GameSystem" type="Node" parent="Systems" unique_id=691572634 node_paths=PackedStringArray("viewport")]
+script = ExtResource("1_w48qg")
+viewport = NodePath("../../GameViewport")
+metadata/_custom_type_script = "uid://dbdwi42rto5hc"
+
 [node name="TimeSystem" parent="Systems" unique_id=539058300 instance=ExtResource("1_5vw27")]
 is_active = true
 
 [node name="WindSystem" parent="Systems" unique_id=156583365 instance=ExtResource("1_0xm2m")]
 
-[node name="GameContainer" type="SubViewportContainer" parent="." unique_id=414853639]
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-stretch = true
-
-[node name="SubViewport" type="SubViewport" parent="GameContainer" unique_id=340649722]
+[node name="GameViewport" type="SubViewport" parent="." unique_id=340649722]
 handle_input_locally = false
+snap_2d_transforms_to_pixel = true
+snap_2d_vertices_to_pixel = true
 canvas_item_default_texture_filter = 0
-size = Vector2i(640, 360)
+size = Vector2i(320, 180)
 render_target_update_mode = 4
 
-[node name="Node3D" type="Node3D" parent="GameContainer/SubViewport" unique_id=999934264]
+[node name="World" type="Node3D" parent="GameViewport" unique_id=999934264]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GameContainer/SubViewport/Node3D" unique_id=696069869]
-mesh = SubResource("BoxMesh_55trh")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="GameContainer/SubViewport/Node3D" unique_id=1308372683]
-transform = Transform3D(-0.92587054, 0.20078409, 0.3200773, 0, -0.84712195, 0.53139853, 0.37784088, 0.49200624, 0.78432524, 0, 0, 0)
-shadow_enabled = true
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="GameContainer/SubViewport/Node3D" unique_id=1942768725]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="GameViewport/World" unique_id=1942768725]
 environment = SubResource("Environment_55trh")
 
-[node name="GPUParticles3D" type="GPUParticles3D" parent="GameContainer/SubViewport/Node3D" unique_id=1629758322]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3368976, 0)
+[node name="GPUParticles3D" type="GPUParticles3D" parent="GameViewport/World" unique_id=1629758322]
 cast_shadow = 0
 amount = 1024
 lifetime = 7.0
@@ -117,21 +156,43 @@ draw_pass_1 = SubResource("QuadMesh_7x2vv")
 script = ExtResource("3_lquwl")
 speed_multiplier = 0.2
 
-[node name="MeshInstance3D2" type="MeshInstance3D" parent="GameContainer/SubViewport/Node3D" unique_id=1922009098]
+[node name="Plane" type="MeshInstance3D" parent="GameViewport/World" unique_id=678892179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
-mesh = SubResource("PlaneMesh_55trh")
+mesh = SubResource("PlaneMesh_w48qg")
 
-[node name="CameraRig" type="Node3D" parent="GameContainer/SubViewport" unique_id=971519238]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="GameViewport/World" unique_id=291241726]
+transform = Transform3D(0.22835088, -0.77548474, 0.58862495, 0, 0.6045991, 0.7965299, -0.97357893, -0.1818883, 0.13806073, 0, 0, 0)
+shadow_enabled = true
+
+[node name="CameraRig" type="Node3D" parent="GameViewport" unique_id=971519238 node_paths=PackedStringArray("camera", "display")]
 transform = Transform3D(0.70710677, -0.35355338, 0.6123724, 0, 0.8660254, 0.5, -0.70710677, -0.35355338, 0.6123724, 0, 0, 0)
 script = ExtResource("3_7mycd")
+camera = NodePath("Camera3D")
+display = NodePath("../../GameDisplay")
 
-[node name="Camera3D" type="Camera3D" parent="GameContainer/SubViewport/CameraRig" unique_id=1187866178]
+[node name="Camera3D" type="Camera3D" parent="GameViewport/CameraRig" unique_id=1187866178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+compositor = SubResource("Compositor_vivmo")
 projection = 1
 current = true
-size = 16.0
-near = 0.03
+size = 8.0
 far = 800.0
+
+[node name="PostProcessingOutlines" type="MeshInstance3D" parent="GameViewport/CameraRig" unique_id=1026128982]
+transform = Transform3D(1.0000001, 0, 0, 0, 1, 2.9802322e-08, 0, -5.9604645e-08, 1.0000001, 0, 0, 40)
+mesh = SubResource("QuadMesh_074og")
+
+[node name="GameDisplay" type="TextureRect" parent="." unique_id=1840936737]
+texture_filter = 1
+material = SubResource("ShaderMaterial_w48qg")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ViewportTexture_ycdy4")
+stretch_mode = 2
 
 [node name="InterfaceContainer" type="SubViewportContainer" parent="." unique_id=1638600498]
 texture_filter = 1
@@ -147,32 +208,52 @@ stretch = true
 transparent_bg = true
 handle_input_locally = false
 canvas_item_default_texture_filter = 0
-size = Vector2i(640, 360)
+size = Vector2i(320, 180)
 render_target_update_mode = 4
 
-[node name="WindStatus" type="Label" parent="InterfaceContainer/SubViewport" unique_id=1165855385]
-offset_left = 42.0
-offset_top = 7.0
-offset_right = 82.0
-offset_bottom = 30.0
-text = "Wind"
-label_settings = SubResource("LabelSettings_55trh")
-script = ExtResource("3_h2yge")
+[node name="MarginContainer" type="MarginContainer" parent="InterfaceContainer/SubViewport" unique_id=1126092922]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 2
 
-[node name="TimeStatus" type="Label" parent="InterfaceContainer/SubViewport" unique_id=1591013200]
-offset_left = 10.0
-offset_top = 7.0
-offset_right = 50.0
-offset_bottom = 30.0
+[node name="VBoxContainer" type="VBoxContainer" parent="InterfaceContainer/SubViewport/MarginContainer" unique_id=2008975318]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TimeStatus" type="Label" parent="InterfaceContainer/SubViewport/MarginContainer/VBoxContainer" unique_id=1591013200]
+layout_mode = 2
 text = "12:00"
 label_settings = SubResource("LabelSettings_55trh")
 script = ExtResource("7_272bh")
 
-[node name="FpsStatus" type="Label" parent="InterfaceContainer/SubViewport" unique_id=1493030384]
-offset_left = 10.0
-offset_top = 18.0
-offset_right = 50.0
-offset_bottom = 41.0
+[node name="WindStatus" type="Label" parent="InterfaceContainer/SubViewport/MarginContainer/VBoxContainer" unique_id=1165855385]
+layout_mode = 2
+text = "Wind"
+label_settings = SubResource("LabelSettings_55trh")
+script = ExtResource("3_h2yge")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="InterfaceContainer/SubViewport/MarginContainer" unique_id=2071446670]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+theme_override_constants/separation = 0
+
+[node name="FpsStatus" type="Label" parent="InterfaceContainer/SubViewport/MarginContainer/VBoxContainer2" unique_id=1493030384]
+layout_mode = 2
 text = "FPS"
 label_settings = SubResource("LabelSettings_55trh")
+horizontal_alignment = 2
 script = ExtResource("9_kek77")
+
+[node name="CameraStatus" type="Label" parent="InterfaceContainer/SubViewport/MarginContainer/VBoxContainer2" unique_id=323168846]
+layout_mode = 2
+text = "CAM:"
+label_settings = SubResource("LabelSettings_55trh")
+horizontal_alignment = 2
+script = ExtResource("14_vivmo")

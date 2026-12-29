@@ -11,7 +11,7 @@ func _ready() -> void:
 	
 	initial_velocity = particle_process_material.initial_velocity
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var wind_system: WindSystem = Systems.get_system(&"wind")
 	if not wind_system or not process_material is ParticleProcessMaterial: return
 

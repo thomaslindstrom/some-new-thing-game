@@ -2,12 +2,24 @@ class_name CameraRig
 extends Node3D
 
 @export var camera: Camera3D
+
+## A TextureRect assigned to the game subviewport with a shader that takes `vec2 subpixel_offset`, `int overscan`, and `vec2 resolution`, to subpixel-perfectly correct.
+@export var display: TextureRect
+## Overscan in pixels per side.
+@export var display_overscan: int = 2
+
 @export var subject_offset: Vector3 = Vector3.ZERO
 
 var target_position: Vector3 = Vector3.ZERO
-var target_movement_speed: float = 4.0
-var movement_speed: float = 1.5
-var movement_epsilon: float = 0.003
+## How fast the camera target moves. The camera will follow the camera target (normal "manual" camera movement) if there is no subject.
+@export_range(0.001, 20.0, 0.001) var target_movement_speed: float = 5.3
+## How fast the camera moves, catching up to either the camera target or the subject.
+@export_range(0.001, 10.0, 0.001) var movement_speed: float = 2.0
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings: PackedStringArray = []
+	if not camera: warnings.append("`camera` must be set")
+	return warnings
 
 var rotation_tap_maximum_duration: float = 0.2
 var rotation_pressed_duration: float = 0.0
@@ -17,39 +29,132 @@ var rotation_snap: float = 0.0
 var rotation_speed: float = 2.0
 var rotation_epsilon: float = PI / 2160.0
 
+var texel_size: float
+var camera_local_position: Vector3
+
+func texel_snap(value: float) -> float:
+	return round(value / texel_size) * texel_size
+
+var snapped_nodes: Array[Node] = []
+var snapped_nodes_positions: Array[Vector3] = []
+var snapped_nodes_bases: Array[Basis] = []
+func unsnap_nodes() -> void:
+	for index: int in snapped_nodes.size():
+		var node: Node = snapped_nodes[index]
+		if not node is Node3D or not is_instance_valid(node): continue
+
+		var node_3d: Node3D = node
+		node_3d.global_position = snapped_nodes_positions[index]
+		node_3d.global_basis = snapped_nodes_bases[index]
+
+	snapped_nodes.clear()
+	snapped_nodes_positions.clear()
+	snapped_nodes_bases.clear()
+
+func snap_nodes() -> void:
+	snapped_nodes = get_tree().get_nodes_in_group(&"camera_snap")
+	
+	var snapped_nodes_count: int = snapped_nodes.size()
+	snapped_nodes_positions.resize(snapped_nodes_count)
+	snapped_nodes_bases.resize(snapped_nodes_count)
+
+	var camera_right: Vector3 = camera.global_basis.x.normalized()
+	var camera_up: Vector3 = camera.global_basis.y.normalized()
+	var camera_position: Vector3 = camera.global_position
+
+	for index: int in snapped_nodes_count:
+		var node: Node = snapped_nodes[index]
+		if not node is Node3D or not is_instance_valid(node): continue
+		
+		var node_3d: Node3D = node
+		snapped_nodes_positions[index] = node_3d.global_position
+		snapped_nodes_bases[index] = node_3d.global_basis
+
+		var relative_position: Vector3 = node_3d.global_position - camera_position
+		var node_right: float = relative_position.dot(camera_right)
+		var node_up: float = relative_position.dot(camera_up)
+
+		var snapped_right: float = texel_snap(node_right)
+		var snapped_up: float = texel_snap(node_up)
+
+		var correction: Vector3 = camera_right * (snapped_right - node_right)
+		correction += camera_up * (snapped_up - node_up)
+
+		node_3d.global_position += correction
+		# node_3d.global_basis = node_3d.global_basis
+		# TODO snap rotation (basis)?
+
+var subject_updates_per_second: float = 2.0
+var subject_update_interval: float = 1.0 / subject_updates_per_second
+var subject_update_timer: float = 0.0
 var subject: Node3D
+func update_subject(delta: float = subject_update_interval) -> void:
+	subject_update_timer += delta
+	if subject_update_timer < subject_update_interval: return
+	subject_update_timer -= subject_update_interval
+
+	var subjects: Array[Node] = get_tree().get_nodes_in_group(&"camera_subject")
+
+	if subjects.size() == 0: 
+		subject = null
+		return
+	
+	if subjects.size() > 1:
+		push_warning("[CameraRig] `camera_subject` group is set on multiple nodes. Using latest.")
+	
+	var current_subject: Node = subjects.get(0)
+
+	if not current_subject is Node3D: 
+		subject = null
+		push_warning("[CameraRig] `camera_subject` node must be of type `Node3D`.")
+		return
+
+	subject = current_subject
+
 func _ready() -> void:
 	current_rotation = rotation.y
 	target_rotation = current_rotation
 	rotation_snap = current_rotation / 2.0
 	
-	var subjects: Array[Node] = get_tree().get_nodes_in_group(&"camera_subject")
-	if subjects.size() == 0: return
-	
-	if subjects.size() > 1:
-		push_warning("[CameraRig] `camera_subject` group is set on multiple nodes. Using latest.")
-		return
-	
-	var current_subject: Node = subjects[0]
-	if not current_subject is Node3D: return
+	var subviewport: SubViewport = get_viewport()
+	var initial_resolution: Vector2 = subviewport.size
+	var initial_camera_size: float = camera.size
 
-	subject = current_subject
+	subviewport.size += Vector2i.ONE * display_overscan * 2
+	camera.size = initial_camera_size * float(subviewport.size.y) / initial_resolution.y
 
-func _physics_process(delta: float) -> void:
-	if subject: target_position = subject.global_position + subject_offset
+	var display_material: ShaderMaterial = display.material
+	display_material.set_shader_parameter("resolution", initial_resolution)
+	display_material.set_shader_parameter("overscan", display_overscan)
+	
+	texel_size = camera.size / float(subviewport.size.y)
+	camera_local_position = camera.position
+	
+	RenderingServer.frame_post_draw.connect(unsnap_nodes)
+	update_subject()
+
+var subpixel_offset: Vector2 = Vector2.ZERO
+func _process(delta: float) -> void:
+	update_subject(delta)
+
+	# Movement
+	if subject:
+		target_position = subject.global_position + subject_offset
 	else:
 		var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_down", "move_up")
 		var yaw: Basis = Basis(basis.x, Vector3.UP, basis.z).orthonormalized()
 		var movement_vector: Vector3 = yaw * Vector3(input_vector.x, 0, input_vector.y / sin(rotation.x))
 
-		target_position += movement_vector * target_movement_speed * delta
-		
-	var distance_to_target: float = position.distance_to(target_position)
+		if not movement_vector.is_zero_approx():
+			target_position += movement_vector * target_movement_speed * delta
+
+	var distance_to_target: float = global_position.distance_to(target_position)
 	var position_smoothing: float = 1.0 - 2.0 ** (-4.0 * delta * movement_speed)
-	
-	if is_zero_approx(distance_to_target): position = target_position
-	else: position = position.lerp(target_position, position_smoothing)
-	
+
+	if is_zero_approx(distance_to_target): global_position = target_position
+	else: global_position = global_position.lerp(target_position, position_smoothing)
+
+	# Rotation
 	if Input.is_action_pressed(&"orbit_right"):
 		target_rotation += rotation_speed * delta
 		rotation_pressed_duration += delta
@@ -65,16 +170,42 @@ func _physics_process(delta: float) -> void:
 			rotation_direction = +1.0
 		elif Input.is_action_just_released(&"orbit_left"):
 			rotation_direction = -1.0
-		
+
 		if rotation_pressed_duration <= rotation_tap_maximum_duration:
 			target_rotation += rotation_snap * rotation_direction
 
 		target_rotation = snappedf(target_rotation, rotation_snap)
 		rotation_pressed_duration = 0.0
 
-	current_rotation = lerpf(current_rotation, target_rotation, 1.0 - 2.0 ** (-4.0 * delta * rotation_speed))
+	var rotation_smoothing: float = 1.0 - 2.0 ** (-4.0 * delta * rotation_speed)
+	current_rotation = lerp_angle(current_rotation, target_rotation, rotation_smoothing)
 
-	if is_equal_approx(current_rotation, target_rotation):
+	if absf(angle_difference(current_rotation, target_rotation)) <= rotation_epsilon:
 		current_rotation = target_rotation
-		rotation.y = target_rotation
-	else: rotation.y = current_rotation
+
+	rotation.y = current_rotation
+
+	# Snapping
+	var camera_right: Vector3 = camera.global_basis.x.normalized()
+	var camera_up: Vector3 = camera.global_basis.y.normalized()
+
+	var unsnapped_camera_position: Vector3 = global_position + global_basis * camera_local_position
+
+	var relative_position: Vector3 = unsnapped_camera_position - target_position
+	var right_position: float = relative_position.dot(camera_right)
+	var up_position: float = relative_position.dot(camera_up)
+
+	var snapped_right: float = texel_snap(right_position)
+	var snapped_up: float = texel_snap(up_position)
+
+	subpixel_offset.x = (right_position - snapped_right) / texel_size
+	subpixel_offset.y = (up_position - snapped_up) / texel_size
+
+	var correction: Vector3 = camera_right * (snapped_right - right_position)
+	correction += camera_up * (snapped_up - up_position)
+
+	camera.position = camera_local_position + global_basis.inverse() * correction
+	snap_nodes()
+
+	var display_material: ShaderMaterial = display.material
+	display_material.set_shader_parameter("subpixel_offset", subpixel_offset * Vector2(1.0, 1.0))

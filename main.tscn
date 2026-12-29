@@ -2,18 +2,18 @@
 
 [ext_resource type="PackedScene" uid="uid://bs5pvknuafvif" path="res://systems/wind/wind_system.tscn" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c814ghsav3pla" path="res://systems/time/time_system.tscn" id="1_5vw27"]
-[ext_resource type="Script" uid="uid://cavy62mn334jl" path="res://game.gd" id="1_w48qg"]
+[ext_resource type="Script" uid="uid://cavy62mn334jl" path="res://game/game.gd" id="1_w48qg"]
 [ext_resource type="Shader" uid="uid://5gwe6udjtyfa" path="res://particles.gdshader" id="2_7mycd"]
 [ext_resource type="Script" uid="uid://x0ew72tm5sdk" path="res://game/camera/camera_rig.gd" id="3_7mycd"]
-[ext_resource type="Script" uid="uid://btytdxv83mev7" path="res://interface_wind_status.gd" id="3_h2yge"]
+[ext_resource type="Script" uid="uid://btytdxv83mev7" path="res://interface/interface_wind_status.gd" id="3_h2yge"]
 [ext_resource type="Script" uid="uid://b7lciwvco8fqf" path="res://particles.gd" id="3_lquwl"]
 [ext_resource type="Shader" uid="uid://w1m1rky7g4p4" path="res://toon.gdshader" id="4_vivmo"]
-[ext_resource type="Script" uid="uid://bqss3nbssmijk" path="res://interface_time_status.gd" id="7_272bh"]
-[ext_resource type="Script" uid="uid://dx1bbjoa0h1c7" path="res://interface_fps_status.gd" id="9_kek77"]
+[ext_resource type="Script" uid="uid://bqss3nbssmijk" path="res://interface/interface_time_status.gd" id="7_272bh"]
+[ext_resource type="Script" uid="uid://dx1bbjoa0h1c7" path="res://interface/interface_fps_status.gd" id="9_kek77"]
 [ext_resource type="Shader" uid="uid://bs0rew6vv12p6" path="res://game/rendering/outlines.gdshader" id="11_2cqfq"]
 [ext_resource type="FontFile" uid="uid://bojfjpvw6ak5p" path="res://assets/fusion-pixel-font-8px-proportional-ttf-v2026/fusion-pixel-8px-proportional-latin.ttf" id="11_vivmo"]
-[ext_resource type="Script" uid="uid://q4qph1y8m2p0" path="res://interface_camera_status.gd" id="14_vivmo"]
-[ext_resource type="Shader" uid="uid://ch5mbtldjmg48" path="res://game_display.gdshader" id="14_w48qg"]
+[ext_resource type="Script" uid="uid://q4qph1y8m2p0" path="res://interface/interface_camera_status.gd" id="14_vivmo"]
+[ext_resource type="Shader" uid="uid://ch5mbtldjmg48" path="res://game/game_display.gdshader" id="14_w48qg"]
 
 [sub_resource type="Environment" id="Environment_55trh"]
 background_mode = 1
@@ -31,11 +31,11 @@ curve = SubResource("Curve_5vw27")
 lifetime_randomness = 0.2
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 100)
-direction = Vector3(-0.5187606, 0, -0.85491955)
+direction = Vector3(0.49198267, 0, 0.870605)
 spread = 15.0
 initial_velocity_min = 1.0
 initial_velocity_max = 2.0
-gravity = Vector3(-0.11579325, 0, -0.19082774)
+gravity = Vector3(0.089288324, 0, 0.15800326)
 alpha_curve = SubResource("CurveTexture_272bh")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lquwl"]

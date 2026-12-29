@@ -31,11 +31,11 @@ curve = SubResource("Curve_5vw27")
 lifetime_randomness = 0.2
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 100)
-direction = Vector3(-0.95609987, 0, -0.2930411)
+direction = Vector3(-0.5187606, 0, -0.85491955)
 spread = 15.0
 initial_velocity_min = 1.0
 initial_velocity_max = 2.0
-gravity = Vector3(-0.20213957, 0, -0.061955042)
+gravity = Vector3(-0.11579325, 0, -0.19082774)
 alpha_curve = SubResource("CurveTexture_272bh")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lquwl"]
@@ -128,7 +128,6 @@ viewport = NodePath("../../GameViewport")
 metadata/_custom_type_script = "uid://dbdwi42rto5hc"
 
 [node name="TimeSystem" parent="Systems" unique_id=539058300 instance=ExtResource("1_5vw27")]
-is_active = true
 
 [node name="WindSystem" parent="Systems" unique_id=156583365 instance=ExtResource("1_0xm2m")]
 

@@ -114,12 +114,13 @@ func update_subject(delta: float = subject_update_interval) -> void:
 
 	subject = current_subject
 
+var subviewport: SubViewport
 func _ready() -> void:
 	current_rotation = rotation.y
 	target_rotation = current_rotation
 	rotation_snap = current_rotation / 2.0
-	
-	var subviewport: SubViewport = get_viewport()
+	subviewport = get_viewport()
+
 	var initial_resolution: Vector2 = subviewport.size
 	var initial_camera_size: float = camera.size
 
@@ -136,6 +137,21 @@ func _ready() -> void:
 	RenderingServer.frame_post_draw.connect(unsnap_nodes)
 	update_subject()
 
+var input_vector: Vector2 = Vector2.ZERO
+func _unhandled_input(event: InputEvent) -> void:
+	input_vector = Input.get_vector(&"move_left", &"move_right", &"move_down", &"move_up")
+
+	if not subject and (event.is_action(&"move_left") or event.is_action(&"move_right") or event.is_action(&"move_down") or event.is_action(&"move_up")):
+		subviewport.set_input_as_handled()
+
+	if event.is_action(&"orbit_left") or event.is_action(&"orbit_right"):
+		subviewport.set_input_as_handled()
+
+## Given an input vector, returns a camera rotation relative version of that vector
+func get_relative_vector(vector: Vector2) -> Vector3: 
+	var yaw: Basis = Basis(basis.x, Vector3.UP, basis.z).orthonormalized()
+	return yaw * Vector3(vector.x, 0, vector.y / sin(rotation.x))
+
 var subpixel_offset: Vector2 = Vector2.ZERO
 func _process(delta: float) -> void:
 	update_subject(delta)
@@ -144,9 +160,7 @@ func _process(delta: float) -> void:
 	if subject:
 		target_position = subject.global_position + subject_offset
 	else:
-		var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_down", "move_up")
-		var yaw: Basis = Basis(basis.x, Vector3.UP, basis.z).orthonormalized()
-		var movement_vector: Vector3 = yaw * Vector3(input_vector.x, 0, input_vector.y / sin(rotation.x))
+		var movement_vector: Vector3 = get_relative_vector(input_vector)
 
 		if not movement_vector.is_zero_approx():
 			target_position += movement_vector * target_movement_speed * delta
@@ -158,21 +172,20 @@ func _process(delta: float) -> void:
 	else: global_position = global_position.lerp(target_position, position_smoothing)
 
 	# Rotation
+	if Input.is_action_pressed(&"orbit_left"):
+		target_rotation -= rotation_speed * delta
+		rotation_pressed_duration += delta
 	if Input.is_action_pressed(&"orbit_right"):
 		target_rotation += rotation_speed * delta
 		rotation_pressed_duration += delta
 
-	if Input.is_action_pressed(&"orbit_left"):
-		target_rotation -= rotation_speed * delta
-		rotation_pressed_duration += delta
-
-	if Input.is_action_just_released(&"orbit_right") or Input.is_action_just_released(&"orbit_left"):
+	if Input.is_action_just_released(&"orbit_left") or Input.is_action_just_released(&"orbit_right"):
 		var rotation_direction: float = 0.0
 
-		if Input.is_action_just_released(&"orbit_right"):
-			rotation_direction = +1.0
-		elif Input.is_action_just_released(&"orbit_left"):
+		if Input.is_action_just_released(&"orbit_left"):
 			rotation_direction = -1.0
+		elif Input.is_action_just_released(&"orbit_right"):
+			rotation_direction = +1.0
 
 		if rotation_pressed_duration <= rotation_tap_maximum_duration:
 			target_rotation += rotation_snap * rotation_direction

@@ -26,7 +26,7 @@ var current_rotation: float = 0.0
 var target_rotation: float = 0.0
 var rotation_snap: float = PI / 8.0
 var rotation_speed: float = 2.0
-var rotation_epsilon: float = PI / 2160.0
+var rotation_epsilon: float = PI / 4096.0
 
 var texel_size: float = 0.0
 var camera_local_position: Vector3 = Vector3.ZERO
@@ -77,6 +77,9 @@ func update_subject(delta: float = subject_update_interval) -> void:
 func get_interpolated_subject_position() -> Vector3:
 	return previous_subject_position.lerp(current_subject_position, Engine.get_physics_interpolation_fraction())
 
+## Is the camera rig currently rotating?
+var is_rotating: bool = false
+
 var anchor_position: Vector3 = Vector3.ZERO
 var snap_corrections: Dictionary[int, Vector3] = {}
 func snap_nodes(delta: float) -> void:
@@ -86,7 +89,7 @@ func snap_nodes(delta: float) -> void:
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
 	var camera_position: Vector3 = camera.global_position
 
-	var smoothing: float = 1.0 - exp(-2.0 * delta)
+	var smoothing: float = 1.0 - exp(-16.0 * delta)
 
 	for node in nodes:
 		if not node is Node3D or not is_instance_valid(node): continue
@@ -104,7 +107,7 @@ func snap_nodes(delta: float) -> void:
 		var target_correction: Vector3 = camera_right * (texel_snap(node_right) - node_right)
 		target_correction += camera_up * (texel_snap(node_up) - node_up)
 
-		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing)
+		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing) if is_rotating else target_correction 
 
 		node_3d.global_position = origin_position + correction
 		snap_corrections.set(id, correction)
@@ -203,7 +206,7 @@ func _process(delta: float) -> void:
 	var rotation_smoothing: float = 1.0 - 2.0 ** (-4.0 * delta * rotation_speed)
 	current_rotation = lerp_angle(current_rotation, target_rotation, rotation_smoothing)
 
-	var is_rotating: bool = absf(angle_difference(current_rotation, target_rotation)) > rotation_epsilon
+	is_rotating = absf(angle_difference(current_rotation, target_rotation)) > rotation_epsilon
 
 	if not is_rotating: current_rotation = target_rotation
 	rotation.y = current_rotation

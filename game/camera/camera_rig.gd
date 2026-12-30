@@ -109,6 +109,9 @@ func update_subject(delta: float = subject_update_interval) -> void:
 		push_warning("[CameraRig] `camera_subject` node must be of type `Node3D`.")
 		return
 
+	if current_subject.is_in_group(&"camera_snap"):
+		push_warning("[CameraRig] `camera_subject` should not also be in the `camera_snap` group.")
+
 	subject = current_subject
 
 func _ready() -> void:

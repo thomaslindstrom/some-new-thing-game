@@ -26,7 +26,6 @@ window/size/viewport_height=180
 window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
-window/vsync/vsync_mode=0
 
 [global_group]
 
@@ -233,10 +232,12 @@ orbit_right={
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=0
 
 [shader_globals]
 

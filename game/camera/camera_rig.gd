@@ -89,7 +89,7 @@ func snap_nodes(delta: float) -> void:
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
 	var camera_position: Vector3 = camera.global_position
 
-	var smoothing: float = 1.0 - exp(-32.0 * delta)
+	var smoothing: float = 1.0 - exp(-64.0 * delta)
 
 	for node in nodes:
 		if not node is Node3D or not is_instance_valid(node): continue

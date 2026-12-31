@@ -41,9 +41,6 @@ var subject_updates_per_second: float = 2.0
 var subject_update_interval: float = 1.0 / subject_updates_per_second
 var subject_update_timer: float = 0.0
 
-var previous_subject_position: Vector3 = Vector3.ZERO
-var current_subject_position: Vector3 = Vector3.ZERO
-
 var subject: Node3D
 func update_subject(delta: float = subject_update_interval) -> void:
 	subject_update_timer += delta
@@ -69,13 +66,7 @@ func update_subject(delta: float = subject_update_interval) -> void:
 	if current_subject.is_in_group(&"camera_snap"):
 		push_warning("[CameraRig] `camera_subject` should not also be in the `camera_snap` group.")
 
-	if subject != current_subject:
-		subject = current_subject
-		previous_subject_position = subject.global_position
-		current_subject_position = subject.global_position
-
-func get_interpolated_subject_position() -> Vector3:
-	return previous_subject_position.lerp(current_subject_position, Engine.get_physics_interpolation_fraction())
+	if subject != current_subject: subject = current_subject
 
 ## Is the camera rig currently rotating?
 var is_rotating: bool = false
@@ -160,18 +151,12 @@ func get_relative_vector(vector: Vector2) -> Vector3:
 
 	return right * vector.x + forward * vector.y
 
-func _physics_process(_delta: float) -> void:
-	if subject and is_instance_valid(subject):
-		previous_subject_position = current_subject_position
-		current_subject_position = subject.global_position
-
 func _process(delta: float) -> void:
 	update_subject(delta)
 
 	# Movement
 	if subject:
-		var interpolated_subject_position: Vector3 = get_interpolated_subject_position()
-		global_position = interpolated_subject_position + subject_offset
+		global_position = subject.global_position + subject_offset
 	else:
 		var movement_vector: Vector3 = get_relative_vector(input_vector)
 

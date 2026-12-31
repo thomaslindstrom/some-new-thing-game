@@ -17,7 +17,12 @@ extends Node3D
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray = []
-	if not camera: warnings.append("`camera` must be set")
+	if not camera: warnings.append("`camera` must be set.")
+	
+	if not display: warnings.append("`display` must be set.")
+	elif not display.material or not display.material is ShaderMaterial:
+		warnings.append("`display.material` must be set and must be of type `ShaderMaterial`.")
+
 	return warnings
 
 var rotation_tap_maximum_duration: float = 0.2
@@ -56,7 +61,7 @@ func update_subject(delta: float = subject_update_interval) -> void:
 	if subjects.size() > 1:
 		push_warning("[CameraRig] `camera_subject` group is set on multiple nodes. Using latest.")
 	
-	var current_subject: Node = subjects.get(0)
+	var current_subject: Node = subjects.back()
 
 	if not current_subject is Node3D: 
 		subject = null
@@ -179,9 +184,9 @@ func _process(delta: float) -> void:
 		var rotation_direction: float = 0.0
 
 		if Input.is_action_just_released(&"orbit_left"):
-			rotation_direction = -1.0
-		elif Input.is_action_just_released(&"orbit_right"):
-			rotation_direction = +1.0
+			rotation_direction -= 1.0
+		if Input.is_action_just_released(&"orbit_right"):
+			rotation_direction += 1.0
 
 		if rotation_pressed_duration <= rotation_tap_maximum_duration:
 			target_rotation += rotation_snap * rotation_direction

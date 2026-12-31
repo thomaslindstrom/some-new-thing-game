@@ -40,6 +40,7 @@ var smoothing_position: Vector2 = Vector2.ZERO
 var display_offset: Vector2 = Vector2.ZERO
 
 func texel_snap(value: float) -> float:
+	if is_zero_approx(texel_size): return value
 	return round(value / texel_size) * texel_size
 
 var subject_updates_per_second: float = 2.0

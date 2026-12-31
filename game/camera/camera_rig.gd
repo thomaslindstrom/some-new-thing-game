@@ -26,7 +26,7 @@ var current_rotation: float = 0.0
 var target_rotation: float = 0.0
 var rotation_snap: float = PI / 8.0
 var rotation_speed: float = 2.0
-var rotation_epsilon: float = PI / 4096.0
+var rotation_epsilon: float = PI / 1024.0
 
 var texel_size: float = 0.0
 var camera_local_position: Vector3 = Vector3.ZERO
@@ -89,7 +89,7 @@ func snap_nodes(delta: float) -> void:
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
 	var camera_position: Vector3 = camera.global_position
 
-	var smoothing: float = 1.0 - exp(-16.0 * delta)
+	var smoothing: float = 1.0 - exp(-32.0 * delta)
 
 	for node in nodes:
 		if not node is Node3D or not is_instance_valid(node): continue

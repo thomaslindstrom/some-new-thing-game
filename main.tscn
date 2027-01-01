@@ -174,8 +174,7 @@ transform = Transform3D(0.70710677, -0.35355338, 0.6123724, 0, 0.8660254, 0.5, -
 script = ExtResource("3_7mycd")
 camera = NodePath("Camera3D")
 display = NodePath("../../GameDisplay")
-display_overscan = 32
-subject_offset = Vector3(0, 0.5, 0)
+display_overscan = 16
 
 [node name="Camera3D" type="Camera3D" parent="GameViewport/CameraRig" unique_id=1187866178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)

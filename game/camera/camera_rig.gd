@@ -79,30 +79,25 @@ func update_subject(delta: float = subject_update_interval) -> void:
 var is_rotating: bool = false
 
 var anchor_position: Vector3 = Vector3.ZERO
-var snapped_nodes: Array[Node] = []
 var snapped_corrections: Dictionary[int, Vector3] = {}
-var snapped_positions: Dictionary[int, Vector3] = {}
+var snapped_visual_corrections: Dictionary[VisualInstance3D, Vector3] = {}
 
-func snap_nodes(delta: float) -> void:
-	snapped_nodes = get_tree().get_nodes_in_group(&"camera_snap")
-
+func snap_progress(delta: float) -> void:
 	var camera_right: Vector3 = camera.global_basis.x.normalized()
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
-
 	var active_ids: Dictionary[int, bool] = {}
 	var smoothing: float = 1.0 - exp(-64.0 * delta)
+	snapped_visual_corrections.clear()
 
-	for node in snapped_nodes:
+	for node in get_tree().get_nodes_in_group(&"camera_snap"):
 		if not node is Node3D or not is_instance_valid(node): continue
-		
+
 		var node_3d: Node3D = node
 		var id: int = node_3d.get_instance_id()
 		active_ids.set(id, true)
 
-		var current_position: Vector3 = node_3d.global_position
-		snapped_positions.set(id, current_position)
-		
-		var relative_position: Vector3 = current_position - anchor_position
+		var root_transform: Transform3D = node_3d.get_global_transform_interpolated()
+		var relative_position: Vector3 = root_transform.origin - anchor_position
 		var node_right: float = relative_position.dot(camera_right)
 		var node_up: float = relative_position.dot(camera_up)
 
@@ -110,30 +105,35 @@ func snap_nodes(delta: float) -> void:
 		target_correction += camera_up * (texel_snap(node_up) - node_up)
 
 		var previous_correction: Vector3 = snapped_corrections.get(id, Vector3.ZERO)
-		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing) if is_rotating else target_correction 
-
-		node_3d.global_position = current_position + correction
-		node_3d.reset_physics_interpolation()
-
+		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing) if is_rotating else target_correction
 		snapped_corrections.set(id, correction)
+
+		if node_3d is VisualInstance3D:
+			snapped_visual_corrections.set(node_3d, correction)
+
+		for visual_node in node_3d.find_children("*", "VisualInstance3D", true, false):
+			snapped_visual_corrections.set(visual_node, correction)
 
 	for id in snapped_corrections.keys():
 		if not active_ids.has(id):
 			snapped_corrections.erase(id)
 
-func unsnap_nodes() -> void:
-	for id in snapped_positions:
-		var node_3d: Node3D = instance_from_id(id)
-		
-		if is_instance_valid(node_3d):
-			node_3d.global_position = snapped_positions.get(id)
+func snap_nodes() -> void:
+	for visual in snapped_visual_corrections:
+		if not is_instance_valid(visual): continue
 
-	snapped_positions.clear()
+		var snapped_transform: Transform3D = visual.get_global_transform_interpolated()
+		snapped_transform.origin += snapped_visual_corrections.get(visual)
 
+		RenderingServer.instance_set_transform(visual.get_instance(), snapped_transform)
+
+var settled_position: Vector3 = Vector3.ZERO
 var previous_position: Vector3 = Vector3.ZERO
 var subviewport: SubViewport
+
 func _ready() -> void:
 	anchor_position = global_position
+	settled_position = global_position
 	previous_position = global_position
 
 	initial_rotation = rotation.y
@@ -156,7 +156,7 @@ func _ready() -> void:
 	camera_local_position = camera.position
 	
 	update_subject()
-	RenderingServer.frame_post_draw.connect(unsnap_nodes)
+	RenderingServer.frame_pre_draw.connect(snap_nodes)
 
 var input_vector: Vector2 = Vector2.ZERO
 func _unhandled_input(event: InputEvent) -> void:
@@ -185,7 +185,8 @@ func _process(delta: float) -> void:
 
 	# Movement
 	if subject:
-		global_position = subject.global_position + subject_offset
+		if is_instance_valid(subject):
+			global_position = subject.get_global_transform_interpolated().origin + subject_offset
 	else:
 		var movement_vector: Vector3 = get_relative_vector(input_vector)
 
@@ -265,4 +266,4 @@ func _process(delta: float) -> void:
 	var display_material: ShaderMaterial = display.material
 	display_material.set_shader_parameter("offset", display_offset * Vector2(1.0, -1.0))
 
-	snap_nodes(delta)
+	snap_progress(delta)

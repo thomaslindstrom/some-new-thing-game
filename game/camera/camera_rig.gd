@@ -13,7 +13,7 @@ extends Node3D
 ## How fast the camera target moves. The camera will follow the camera target (normal "manual" camera movement) if there is no subject.
 @export_range(0.001, 20.0, 0.001) var target_movement_speed: float = 5.3
 ## How fast the camera moves, catching up to either the camera target or the subject.
-@export_range(0.001, 10.0, 0.001) var movement_speed: float = 2.0
+@export_range(0.001, 10.0, 0.001) var movement_speed: float = 3.0
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray = []
@@ -191,7 +191,7 @@ func _process(delta: float) -> void:
 		var movement_vector: Vector3 = get_relative_vector(input_vector)
 
 		if not movement_vector.is_zero_approx():
-			global_position += movement_vector.normalized() * target_movement_speed * delta
+			global_position += movement_vector * movement_speed * delta
 
 	# Rotation
 	if Input.is_action_just_pressed(&"orbit_left") or Input.is_action_just_pressed(&"orbit_right"):

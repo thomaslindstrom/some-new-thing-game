@@ -78,22 +78,28 @@ func update_subject(delta: float = subject_update_interval) -> void:
 var is_rotating: bool = false
 
 var anchor_position: Vector3 = Vector3.ZERO
-var snap_corrections: Dictionary[int, Vector3] = {}
+var snapped_nodes: Array[Node] = []
+var snapped_corrections: Dictionary[int, Vector3] = {}
+var snapped_positions: Dictionary[int, Vector3] = {}
+
 func snap_nodes(delta: float) -> void:
-	var nodes: Array[Node] = get_tree().get_nodes_in_group(&"camera_snap")
+	snapped_nodes = get_tree().get_nodes_in_group(&"camera_snap")
 
 	var camera_right: Vector3 = camera.global_basis.x.normalized()
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
 	var camera_position: Vector3 = camera.global_position
 
+	var active_ids: Dictionary[int, bool] = {}
 	var smoothing: float = 1.0 - exp(-64.0 * delta)
 
-	for node in nodes:
+	for node in snapped_nodes:
 		if not node is Node3D or not is_instance_valid(node): continue
 		
 		var node_3d: Node3D = node
 		var id: int = node_3d.get_instance_id()
-		var previous_correction: Vector3 = snap_corrections.get(id, Vector3.ZERO)
+		active_ids.set(id, true);
+		
+		var previous_correction: Vector3 = snapped_corrections.get(id, Vector3.ZERO)
 
 		var origin_position: Vector3 = node_3d.global_position - previous_correction
 
@@ -107,7 +113,19 @@ func snap_nodes(delta: float) -> void:
 		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing) if is_rotating else target_correction 
 
 		node_3d.global_position = origin_position + correction
-		snap_corrections.set(id, correction)
+		snapped_corrections.set(id, correction)
+
+	for id in snapped_corrections.keys():
+		if not active_ids.has(id):
+			snapped_corrections.erase(id)
+
+func unsnap_nodes() -> void:
+	for id in snapped_positions:
+		var node_3d: Node3D = instance_from_id(id)
+		if is_instance_valid(node_3d):
+			node_3d.global_position = snapped_positions.get(id)
+
+	snapped_positions.clear()
 
 var previous_position: Vector3 = Vector3.ZERO
 var subviewport: SubViewport
@@ -134,6 +152,7 @@ func _ready() -> void:
 	camera_local_position = camera.position
 	
 	update_subject()
+	RenderingServer.frame_post_draw.connect(unsnap_nodes)
 
 var input_vector: Vector2 = Vector2.ZERO
 func _unhandled_input(event: InputEvent) -> void:

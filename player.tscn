@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dv8spsyjf6gjm"]
+
+[ext_resource type="Shader" uid="uid://w1m1rky7g4p4" path="res://toon.gdshader" id="1_4flbx"]
+[ext_resource type="Script" uid="uid://gp7tdgytc6kn" path="res://player.gd" id="1_onrkg"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hqtel"]
+render_priority = 0
+shader = ExtResource("1_4flbx")
+shader_parameter/albedo = Color(1, 0.8235294, 0.53333336, 1)
+shader_parameter/texture_uv = Vector2(1, 1)
+shader_parameter/is_vertex_snapping_enabled = false
+shader_parameter/diffuse_smoothness = 0.05
+shader_parameter/diffuse_steps = 16.0
+shader_parameter/specular = 48.0
+shader_parameter/specular_intensity = 0.01
+shader_parameter/specular_smoothness = 0.05
+shader_parameter/specular_steps = 16.0
+shader_parameter/is_displacement_enabled = false
+shader_parameter/displacement_frames_per_second = 24.0
+shader_parameter/displacement_time_affect = 0.03
+shader_parameter/displacement_wind_affect = 0.004
+shader_parameter/displacement_affect = 0.2
+
+[sub_resource type="BoxMesh" id="BoxMesh_onrkg"]
+material = SubResource("ShaderMaterial_hqtel")
+size = Vector3(0.534, 1, 0.534)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_onrkg"]
+radius = 0.4
+height = 1.1
+
+[node name="Player" type="CharacterBody3D" unique_id=1207958520]
+script = ExtResource("1_onrkg")
+speed = 3.4
+speed_acceleration = 16.0
+speed_deceleration = 13.0
+
+[node name="Node3D" type="Node3D" parent="." unique_id=1878760179]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Node3D" unique_id=1433249346 groups=["camera_snap"]]
+mesh = SubResource("BoxMesh_onrkg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=522401400 groups=["camera_subject"]]
+shape = SubResource("CapsuleShape3D_onrkg")

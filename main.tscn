@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://b7lciwvco8fqf" path="res://particles.gd" id="3_lquwl"]
 [ext_resource type="Shader" uid="uid://w1m1rky7g4p4" path="res://toon.gdshader" id="4_vivmo"]
 [ext_resource type="Script" uid="uid://bqss3nbssmijk" path="res://interface/interface_time_status.gd" id="7_272bh"]
+[ext_resource type="PackedScene" uid="uid://dv8spsyjf6gjm" path="res://player.tscn" id="7_vivmo"]
 [ext_resource type="Script" uid="uid://dx1bbjoa0h1c7" path="res://interface/interface_fps_status.gd" id="9_kek77"]
 [ext_resource type="Shader" uid="uid://bs0rew6vv12p6" path="res://game/rendering/outlines.gdshader" id="11_2cqfq"]
 [ext_resource type="FontFile" uid="uid://bojfjpvw6ak5p" path="res://assets/fusion-pixel-font-8px-proportional-ttf-v2026/fusion-pixel-8px-proportional-latin.ttf" id="11_vivmo"]
@@ -31,11 +32,11 @@ curve = SubResource("Curve_5vw27")
 lifetime_randomness = 0.2
 emission_shape = 3
 emission_box_extents = Vector3(100, 1, 100)
-direction = Vector3(0.49198267, 0, 0.870605)
+direction = Vector3(0.9958119, 0, 0.09142565)
 spread = 15.0
 initial_velocity_min = 1.0
 initial_velocity_max = 2.0
-gravity = Vector3(0.089288324, 0, 0.15800326)
+gravity = Vector3(0.20577227, 0, 0.018891983)
 alpha_curve = SubResource("CurveTexture_272bh")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lquwl"]
@@ -68,6 +69,9 @@ shader_parameter/displacement_affect = 0.2
 [sub_resource type="PlaneMesh" id="PlaneMesh_w48qg"]
 material = SubResource("ShaderMaterial_2cqfq")
 size = Vector2(100, 100)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w48qg"]
+size = Vector3(10, 1, 10)
 
 [sub_resource type="Compositor" id="Compositor_vivmo"]
 compositor_effects = Array[CompositorEffect]([null])
@@ -165,6 +169,14 @@ shadow_blur = 0.0
 shadow_contact_shadows_allow = false
 directional_shadow_mode = 1
 
+[node name="Player" parent="GameViewport/World" unique_id=1433249346 instance=ExtResource("7_vivmo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.711, 0)
+
+[node name="Floor" type="StaticBody3D" parent="GameViewport/World" unique_id=835793828]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GameViewport/World/Floor" unique_id=332495432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_w48qg")
 
 [node name="CameraRig" type="Node3D" parent="GameViewport" unique_id=971519238 node_paths=PackedStringArray("camera", "display")]
 process_priority = 127
@@ -175,6 +187,7 @@ script = ExtResource("3_7mycd")
 camera = NodePath("Camera3D")
 display = NodePath("../../GameDisplay")
 display_overscan = 16
+subject_offset = Vector3(0, 0.5, 0)
 
 [node name="Camera3D" type="Camera3D" parent="GameViewport/CameraRig" unique_id=1187866178]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)

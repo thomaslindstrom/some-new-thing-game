@@ -27,6 +27,7 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 var rotation_tap_maximum_duration: float = 0.2
 var rotation_pressed_duration: float = 0.0
+var initial_rotation: float = 0.0
 var current_rotation: float = 0.0
 var target_rotation: float = 0.0
 var rotation_snap: float = PI / 8.0
@@ -87,7 +88,6 @@ func snap_nodes(delta: float) -> void:
 
 	var camera_right: Vector3 = camera.global_basis.x.normalized()
 	var camera_up: Vector3 = camera.global_basis.y.normalized()
-	var camera_position: Vector3 = camera.global_position
 
 	var active_ids: Dictionary[int, bool] = {}
 	var smoothing: float = 1.0 - exp(-64.0 * delta)
@@ -97,22 +97,24 @@ func snap_nodes(delta: float) -> void:
 		
 		var node_3d: Node3D = node
 		var id: int = node_3d.get_instance_id()
-		active_ids.set(id, true);
+		active_ids.set(id, true)
+
+		var current_position: Vector3 = node_3d.global_position
+		snapped_positions.set(id, current_position)
 		
-		var previous_correction: Vector3 = snapped_corrections.get(id, Vector3.ZERO)
-
-		var origin_position: Vector3 = node_3d.global_position - previous_correction
-
-		var relative_position: Vector3 = origin_position - camera_position
+		var relative_position: Vector3 = current_position - anchor_position
 		var node_right: float = relative_position.dot(camera_right)
 		var node_up: float = relative_position.dot(camera_up)
 
 		var target_correction: Vector3 = camera_right * (texel_snap(node_right) - node_right)
 		target_correction += camera_up * (texel_snap(node_up) - node_up)
 
+		var previous_correction: Vector3 = snapped_corrections.get(id, Vector3.ZERO)
 		var correction: Vector3 = previous_correction.lerp(target_correction, smoothing) if is_rotating else target_correction 
 
-		node_3d.global_position = origin_position + correction
+		node_3d.global_position = current_position + correction
+		node_3d.reset_physics_interpolation()
+
 		snapped_corrections.set(id, correction)
 
 	for id in snapped_corrections.keys():
@@ -122,6 +124,7 @@ func snap_nodes(delta: float) -> void:
 func unsnap_nodes() -> void:
 	for id in snapped_positions:
 		var node_3d: Node3D = instance_from_id(id)
+		
 		if is_instance_valid(node_3d):
 			node_3d.global_position = snapped_positions.get(id)
 
@@ -133,8 +136,9 @@ func _ready() -> void:
 	anchor_position = global_position
 	previous_position = global_position
 
-	current_rotation = rotation.y
-	target_rotation = current_rotation
+	initial_rotation = rotation.y
+	current_rotation = initial_rotation
+	target_rotation = initial_rotation
 
 	subviewport = get_viewport()
 
@@ -211,7 +215,7 @@ func _process(delta: float) -> void:
 		if rotation_pressed_duration <= rotation_tap_maximum_duration:
 			target_rotation += rotation_snap * rotation_direction
 
-		target_rotation = snappedf(target_rotation, rotation_snap)
+		target_rotation = initial_rotation + snappedf(target_rotation - initial_rotation, rotation_snap)
 
 	var rotation_smoothing: float = 1.0 - 2.0 ** (-4.0 * delta * rotation_speed)
 	current_rotation = lerp_angle(current_rotation, target_rotation, rotation_smoothing)
